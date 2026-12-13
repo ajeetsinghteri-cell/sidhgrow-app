@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#14532d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Sidhgrow Chemicals & Portal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f3f6f4; color: #1f2937; padding-bottom: 85px; }
+    header { background: linear-gradient(135deg, #14532d, #166534); color: white; padding: 14px 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; }
+    .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand p { font-size: 11px; color: #bbf7d0; margin-top: 2px; }
+    .lang-btn { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4); color: white; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .search-box { margin-top: 12px; }
+    .search-box input { width: 100%; padding: 10px 14px; border-radius: 10px; border: none; font-size: 14px; outline: none; }
+    .section { padding: 14px; display: none; }
+    .section.active { display: block; }
+    .crop-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; scrollbar-width: none; }
+    .crop-scroll::-webkit-scrollbar { display: none; }
+    .crop-chip { background: white; border: 1px solid #d1d5db; padding: 7px 14px; border-radius: 20px; font-size: 13px; white-space: nowrap; cursor: pointer; font-weight: 500; transition: 0.2s; }
+    .crop-chip.active { background: #166534; color: white; border-color: #166534; }
+    .card { background: white; border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border-left: 4px solid #16a34a; }
+    .badge { display: inline-block; background: #dcfce7; color: #166534; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; margin-bottom: 6px; }
+    .card h3 { font-size: 16px; color: #111827; margin-bottom: 3px; }
+    .tech { font-size: 12px; color: #4b5563; font-weight: 600; margin-bottom: 8px; }
+    .detail-row { font-size: 13px; margin-bottom: 5px; line-height: 1.4; }
+    .detail-row strong { color: #374151; }
+    .wa-btn { display: block; width: 100%; text-align: center; background: #16a34a; color: white; text-decoration: none; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-top: 10px; }
+    .calc-box, .form-box { background: white; border-radius: 14px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #374151; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background: #fff; }
+    .result-card { background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 14px; margin-top: 14px; }
+    .result-card h4 { color: #166534; margin-bottom: 8px; font-size: 15px; }
+    .result-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #bbf7d0; font-size: 14px; }
+    .result-item:last-child { border-bottom: none; }
+    .submit-btn { width: 100%; background: #14532d; color: white; border: none; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 6px; }
+    .submit-btn:disabled { background: #6b7280; cursor: not-allowed; }
+    .refresh-btn { background: #0284c7; color: white; border: none; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; margin-bottom: 10px; }
+    nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; display: flex; border-top: 1px solid #e5e7eb; padding: 6px 2px; z-index: 100; box-shadow: 0 -2px 6px rgba(0,0,0,0.04); }
+    .nav-item { flex: 1; text-align: center; font-size: 10px; color: #6b7280; cursor: pointer; font-weight: 600; padding: 2px 0; }
+    .nav-item.active { color: #166534; }
+    .nav-icon { font-size: 18px; display: block; margin-bottom: 2px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="top-bar">
+    <div class="brand">
+      <h1>SIDHGROW CHEMICALS</h1>
+      <p id="subTitle">Smart Crop Care • Karnal, Haryana</p>
+    </div>
+    <button class="lang-btn" onclick="toggleLang()" id="langBtn">हिंदी</button>
+  </div>
+  <div class="search-box" id="searchContainer">
+    <input type="text" id="searchInput" onkeyup="renderProducts()" placeholder="Search product, technical, or pest..." />
+  </div>
+</header>
+
+<!-- TAB 1: PRODUCTS -->
+<div id="tab-products" class="section active">
+  <div class="crop-scroll" id="cropFilters"></div>
+  <div id="productList"></div>
+</div>
+
+<!-- TAB 2: DOSE CALCULATOR -->
+<div id="tab-calc" class="section">
+  <div class="calc-box">
+    <h3 style="margin-bottom: 12px; color:#14532d;" id="calcTitle">Spray & Dosage Calculator</h3>
+    <div class="form-group">
+      <label id="lblSelectProd">Select Product</label>
+      <select id="calcProd" onchange="calculateDose()"></select>
+    </div>
+    <div class="form-group">
+      <label id="lblArea">Farm Area (in Acres)</label>
+      <input type="number" id="calcArea" value="1" min="0.1" step="0.5" oninput="calculateDose()" />
+    </div>
+    <div class="form-group">
+      <label id="lblTank">Spray Pump Capacity (Liters)</label>
+      <select id="calcTank" onchange="calculateDose()">
+        <option value="15">15 Liter Pump</option>
+        <option value="16">16 Liter Pump</option>
+        <option value="20">20 Liter Pump</option>
+        <option value="200">200 Liter Drum (1 Acre)</option>
+      </select>
+    </div>
+    <div class="result-card" id="calcResult"></div>
+  </div>
+</div>
+
+<!-- TAB 3: BECOME A DEALER -->
+<div id="tab-dealer" class="section">
+  <div class="form-box">
+    <h3 style="margin-bottom: 6px; color:#14532d;" id="dealerTitle">Become a Distributor / Dealer</h3>
+    <p style="font-size:12px; color:#4b5563; margin-bottom:14px;" id="dealerSub">Fill details below to connect directly with Sidhgrow Sales Team on WhatsApp.</p>
+    <div class="form-group">
+      <label id="lblName">Full Name *</label>
+      <input type="text" id="dName" placeholder="Enter your name" />
+    </div>
+    <div class="form-group">
+      <label id="lblFirm">Firm / Shop Name *</label>
+      <input type="text" id="dFirm" placeholder="e.g. Kisan Agro Center" />
+    </div>
+    <div class="form-group">
+      <label id="lblCity">District & State *</label>
+      <input type="text" id="dCity" placeholder="e.g. Karnal, Haryana" />
+    </div>
+    <div class="form-group">
+      <label id="lblType">Partnership Type</label>
+      <select id="dType">
+        <option value="Retail Dealer">Retail Dealer</option>
+        <option value="District Distributor">District Distributor</option>
+        <option value="C&F Agent">C&F Agent</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label id="lblLic">Pesticide License Status</label>
+      <select id="dLic">
+        <option value="Available">Valid License Available</option>
+        <option value="Applied">Applied / Under Process</option>
+        <option value="Not Yet">Not Yet</option>
+      </select>
+    </div>
+    <button class="submit-btn" onclick="sendDealerWA()" id="btnSubmit">Send Application on WhatsApp</button>
+  </div>
+</div>
+
+<!-- TAB 4: WEATHER & ADVISORY -->
+<div id="tab-weather" class="section">
+  <div class="form-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <h3 style="color:#14532d;" id="weatherTitle">Weather &amp; Spray Advisory</h3>
+      <button class="refresh-btn" onclick="fetchWeather(true)" id="btnRefreshWeather">📍 My Location</button>
+    </div>
+    <p style="font-size:12px; color:#4b5563; margin-bottom:14px;" id="weatherSub">Check live weather conditions and spray suitability.</p>
+    <div class="result-card" style="background:#e0f2fe; border-color:#7dd3fc; margin-top:0;">
+      <h4 style="color:#0369a1;" id="weatherLoc">📍 Karnal, Haryana (Loading...)</h4>
+      <div class="result-item" style="border-bottom-color:#bae6fd;"><span id="lblTemp">Temperature:</span><strong id="valTemp">--°C</strong></div>
+      <div class="result-item" style="border-bottom-color:#bae6fd;"><span id="lblHumidity">Humidity:</span><strong id="valHumidity">--%</strong></div>
+      <div class="result-item" style="border-bottom-color:#bae6fd;"><span id="lblWind">Wind Speed:</span><strong id="valWind">-- km/h</strong></div>
+      <div class="result-item" style="border-bottom-color:#bae6fd;"><span id="lblRain">Rain Probability:</span><strong id="valRain">--%</strong></div>
+    </div>
+    <div id="advisoryBox" style="margin-top:14px; padding:12px; background:#f0fdf4; border:1px solid #86efac; border-radius:10px;">
+      <h4 style="color:#166534; font-size:14px; margin-bottom:4px;" id="lblAdvisoryHead">Checking spray conditions...</h4>
+      <p style="font-size:12px; color:#15803d; line-height:1.4;" id="lblAdvisoryBody">Fetching live wind and rain forecast.</p>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 5: EMPLOYEE ATTENDANCE -->
+<div id="tab-attendance" class="section">
+  <div class="form-box">
+    <h3 style="margin-bottom: 6px; color:#14532d;" id="attendanceTitle">Employee Attendance</h3>
+    <p style="font-size:12px; color:#4b5563; margin-bottom:14px;" id="attendanceSub">Mark daily check-in/out with live GPS location.</p>
+    <div class="form-group">
+      <label id="lblEmpName">Employee Name *</label>
+      <input type="text" id="empName" placeholder="Enter full name" />
+    </div>
+    <div class="form-group">
+      <label id="lblEmpId">Employee ID *</label>
+      <input type="text" id="empId" placeholder="e.g. SG-102" />
+    </div>
+    <div class="form-group">
+      <label id="lblAttStatus">Action / Status</label>
+      <select id="attStatus">
+        <option value="Check-In">Check-In (Duty Start)</option>
+        <option value="Check-Out">Check-Out (Duty End)</option>
+        <option value="Field Visit">Dealer / Farmer Field Visit</option>
+        <option value="Leave Request">Leave Request</option>
+      </select>
+    </div>
+    <button class="submit-btn" onclick="sendAttendanceWA()" id="btnSubmitAttendance">Submit Attendance on WhatsApp</button>
+  </div>
+</div>
+
+<!-- TAB 6: VEHICLE LOG -->
+<div id="tab-vehicle" class="section">
+  <div class="form-box">
+    <h3 style="margin-bottom: 6px; color:#14532d;" id="vehicleTitle">Daily Vehicle Log</h3>
+    <p style="font-size:12px; color:#4b5563; margin-bottom:14px;" id="vehicleSub">Record daily meter readings with GPS verification.</p>
+    <div class="form-group">
+      <label id="lblDriverName">Staff / Driver Name *</label>
+      <input type="text" id="vDriver" placeholder="Enter name" />
+    </div>
+    <div class="form-group">
+      <label id="lblVehicleNo">Vehicle Number *</label>
+      <input type="text" id="vNo" placeholder="e.g. HR 05 AB 1234" />
+    </div>
+    <div class="form-group">
+      <label id="lblStartKm">Opening KM (Start) *</label>
+      <input type="number" id="vStart" placeholder="e.g. 12450" oninput="calcVehicleKm()" />
+    </div>
+    <div class="form-group">
+      <label id="lblEndKm">Closing KM (End) *</label>
+      <input type="number" id="vEnd" placeholder="e.g. 12530" oninput="calcVehicleKm()" />
+    </div>
+    <div class="result-card" style="margin-top:10px; margin-bottom:12px;">
+      <div class="result-item" style="border-bottom:none;">
+        <span id="lblTotalKm">Total Distance Covered:</span>
+        <strong id="vTotalDisplay">0 KM</strong>
+      </div>
+    </div>
+    <button class="submit-btn" onclick="sendVehicleWA()" id="btnSubmitVehicle">Submit Log on WhatsApp</button>
+  </div>
+</div>
+
+<!-- CLEAN BOTTOM NAVIGATION (OUTSIDE ALL SECTIONS) -->
+<nav>
+  <div class="nav-item active" onclick="switchTab('products', this)">
+    <span class="nav-icon">🌱</span>
+    <span id="navProd">Products</span>
+  </div>
+  <div class="nav-item" onclick="switchTab('calc', this)">
+    <span class="nav-icon">🧪</span>
+    <span id="navCalc">Dose Calc</span>
+  </div>
+  <div class="nav-item" onclick="switchTab('dealer', this)">
+    <span class="nav-icon">🤝</span>
+    <span id="navDeal">Dealership</span>
+  </div>
+  <div class="nav-item" onclick="switchTab('weather', this)">
+    <span class="nav-icon">🌤️</span>
+    <span id="navWeather">Weather</span>
+  </div>
+  <div class="nav-item" onclick="switchTab('attendance', this)">
+    <span class="nav-icon">📅</span>
+    <span id="navAttendance">Attendance</span>
+  </div>
+  <div class="nav-item" onclick="switchTab('vehicle', this)">
+    <span class="nav-icon">🚗</span>
+    <span id="navVehicle">Vehicle Log</span>
+  </div>
+</nav>
+
+<script>
+  const WHATSAPP_NUMBER = "919041034830";
+  let lang = 'en';
+  let selectedCrop = 'All';
+
+  const products = [
+    { name: "LENTRA-GOLD", tech: "Profenofos 40% + Cypermethrin 4% EC", cat: "Insecticide", crops: ["Cotton"], pests: "Pink, American & Spotted Bollworm", dose: "400 - 600 ml / Acre", doseVal: 500, unit: "ml", pack: "250ml, 500ml, 1L, 5L" },
+    { name: "LUMINA-PRO", tech: "Chlorpyrifos 50% + Cypermethrin 5% EC", cat: "Insecticide", crops: ["Cotton", "Paddy", "Brinjal", "Okra", "Cabbage"], pests: "Bollworms, Stem Borer, Leaf Folder, Shoot & Fruit Borer", dose: "250 - 450 ml / Acre", doseVal: 350, unit: "ml", pack: "250ml, 500ml, 1L, 5L" },
+    { name: "TAK-TIKS", tech: "Thiamethoxam 12.6% + Lambda-Cyhalothrin 9.5% ZC", cat: "Insecticide", crops: ["Cotton", "Maize", "Soybean", "Groundnut"], pests: "Aphids, Jassids, Thrips, Bollworms, Stem Borer", dose: "50 - 80 ml / Acre", doseVal: 65, unit: "ml", pack: "100ml, 250ml, 500ml, 1L, 5L" },
+    { name: "SOFT-LINE", tech: "Thiamethoxam 30% FS", cat: "Seed Treatment", crops: ["Cotton", "Wheat", "Maize", "Soybean", "Paddy", "Chilli"], pests: "Termites, Shoot Fly, Early Sucking Pests", dose: "3 - 10 ml / kg Seed", doseVal: 5, unit: "ml/kg", pack: "100ml, 250ml, 500ml, 1L, 5L" },
+    { name: "OLFEN", tech: "Tolfenpyrad 15% EC", cat: "Insecticide", crops: ["Chilli", "Okra", "Onion", "Cumin", "Mango"], pests: "Aphids, Thrips, DBM, Hoppers", dose: "300 - 400 ml / Acre", doseVal: 350, unit: "ml", pack: "100ml, 250ml, 500ml, 1L, 5L" },
+    { name: "GLOBE-X", tech: "Dinotefuran 15% + Pymetrozine 45% WG", cat: "Insecticide", crops: ["Paddy"], pests: "BPH, WBPH, GLH, Gundhi Bug", dose: "133.2 gm / Acre", doseVal: 133.2, unit: "gm", pack: "133.2g, 333.2g, 666g, 1kg" },
+    { name: "FUEGO", tech: "Methoxyfenozide 21.8% SC", cat: "Insecticide", crops: ["Groundnut", "Sugarcane"], pests: "Leaf-eating Caterpillar, Pod Borer, Early Shoot Borer", dose: "200 - 250 ml / Acre", doseVal: 225, unit: "ml", pack: "100ml, 250ml, 500ml, 1L, 5L" },
+    { name: "REDIXO", tech: "Novaluron 5.25% + Emamectin Benzoate 0.9% SC", cat: "Insecticide", crops: ["Cabbage", "Chilli", "Paddy", "Maize", "Brinjal"], pests: "DBM, Tobacco Caterpillar, Pod Borer, Fall Armyworm", dose: "300 - 350 ml / Acre", doseVal: 325, unit: "ml", pack: "100ml, 250ml, 500ml, 1L, 5L" },
+    { name: "RENOVID-PRIME", tech: "Chlorantraniliprole 4.3% + Abamectin 1.7% SC", cat: "Insecticide & Miticide", crops: ["Chilli", "Tomato"], pests: "Thrips, Mites, Fruit Borer, Leaf Miner", dose: "200 - 250 ml / Acre", doseVal: 225, unit: "ml", pack: "100ml, 250ml, 500ml, 1L, 5L" },
+    { name: "AKRON", tech: "Fenpyroximate 5% EC", cat: "Miticide", crops: ["Chilli", "Tea", "Coconut", "Cotton"], pests: "Yellow Mite, Red Spider Mite, Pink & Purple Mite", dose: "200 - 250 ml / Acre", doseVal: 225, unit: "ml", pack: "100ml, 250ml, 500ml, 1L, 5L" },
+    { name: "ATOM", tech: "Imidacloprid 40% + Fipronil 40% WG", cat: "Soil & Foliar Insecticide", crops: ["Sugarcane", "Groundnut", "Cotton", "Paddy", "Chilli"], pests: "White Grub, Termites, BPH, Stem Borer, Thrips", dose: "100 - 120 gm / Acre", doseVal: 110, unit: "gm", pack: "100g, 250g, 500g, 1kg, 5kg" },
+    { name: "ROXEN", tech: "Fipronil 4% + Thiamethoxam 4% SC", cat: "Insecticide", crops: ["Paddy"], pests: "BPH, WBPH, GLH", dose: "440 - 450 ml / Acre", doseVal: 450, unit: "ml", pack: "250ml, 500ml, 1L, 5L" },
+    { name: "ZEALOT", tech: "Azoxystrobin 11% + Tebuconazole 18.3% SC", cat: "Fungicide", crops: ["Paddy", "Chilli", "Tomato", "Wheat"], pests: "Blast, Sheath Blight, Powdery Mildew, Rust", dose: "250 - 300 ml / Acre", doseVal: 275, unit: "ml", pack: "250ml, 500ml, 1L" },
+    { name: "MAXGRO-PLUS", tech: "Amino Acids + Humic Acid + Seaweed Extract", cat: "Bio-Stimulant", crops: ["Paddy", "Cotton", "Chilli", "Wheat", "Sugarcane", "Tomato"], pests: "Overall Plant Growth & Yield Booster", dose: "250 - 500 ml / Acre", doseVal: 350, unit: "ml", pack: "250ml, 500ml, 1L, 5L" }
+  ];
+
+  const cropTranslations = {
+    "All": { en: "All", hi: "सभी" },
+    "Paddy": { en: "Paddy", hi: "धान" },
+    "Cotton": { en: "Cotton", hi: "कपास" },
+    "Chilli": { en: "Chilli", hi: "मिर्च" },
+    "Wheat": { en: "Wheat", hi: "गेहूं" },
+    "Sugarcane": { en: "Sugarcane", hi: "गन्ना" },
+    "Groundnut": { en: "Groundnut", hi: "मूंगफली" },
+    "Tomato": { en: "Tomato", hi: "टमाटर" },
+    "Maize": { en: "Maize", hi: "मक्का" }
+  };
+
+  const cropList = Object.keys(cropTranslations);
+
+  function init() {
+    renderCropChips();
+    const cp = document.getElementById('calcProd');
+    cp.innerHTML = products.filter(p => p.unit !== 'ml/kg').map((p, idx) => `<option value="${idx}">${p.name} (${p.dose})</option>`).join('');
+    
+    // Load saved form details if available
+    if (localStorage.getItem('sg_empName')) document.getElementById('empName').value = localStorage.getItem('sg_empName');
+    if (localStorage.getItem('sg_empId')) document.getElementById('empId').value = localStorage.getItem('sg_empId');
+    if (localStorage.getItem('sg_vDriver')) document.getElementById('vDriver').value = localStorage.getItem('sg_vDriver');
+    if (localStorage.getItem('sg_vNo')) document.getElementById('vNo').value = localStorage.getItem('sg_vNo');
+
+    renderProducts();
+    calculateDose();
+    fetchWeather(false);
+  }
+
+  function renderCropChips() {
+    const cf = document.getElementById('cropFilters');
+    cf.innerHTML = cropList.map(c => `<div class="crop-chip ${c===selectedCrop?'active':''}" onclick="selectCrop('${c}')">${cropTranslations[c][lang]}</div>`).join('');
+  }
+
+  function selectCrop(crop) {
+    selectedCrop = crop;
+    renderCropChips();
+    renderProducts();
+  }
+
+  function renderProducts() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const list = document.getElementById('productList');
+    const filtered = products.filter(p => {
+      const matchCrop = selectedCrop === 'All' || p.crops.includes(selectedCrop);
+      const matchText = p.name.toLowerCase().includes(q) || p.tech.toLowerCase().includes(q) || p.pests.toLowerCase().includes(q);
+      return matchCrop && matchText;
+    });
+    if (filtered.length === 0) {
+      list.innerHTML = `<div class="card" style="text-align:center; color:#6b7280;">${lang==='en'?'No matching product found.':'कोई उत्पाद नहीं मिला।'}</div>`;
+      return;
+    }
+    list.innerHTML = filtered.map(p => {
+      const waMsg = encodeURIComponent(`Hello Sidhgrow Chemicals, I want price & details for *${p.name}* (${p.tech}).`);
+      return `
+        <div class="card">
+          <span class="badge">${p.cat}</span>
+          <h3>${p.name}</h3>
+          <div class="tech">${p.tech}</div>
+          <div class="detail-row"><strong>${lang==='en'?'Crops':'फसलें'}:</strong> ${p.crops.join(', ')}</div>
+          <div class="detail-row"><strong>${lang==='en'?'Target Pests':'प्रमुख कीट'}:</strong> ${p.pests}</div>
+          <div class="detail-row"><strong>${lang==='en'?'Dose':'मात्रा'}:</strong> ${p.dose}</div>
+          <div class="detail-row"><strong>${lang==='en'?'Pack Sizes':'पैकिंग'}:</strong> ${p.pack}</div>
+          <a class="wa-btn" href="https://wa.me/${WHATSAPP_NUMBER}?text=${waMsg}" target="_blank">
+            ${lang==='en'?'Enquire / Order on WhatsApp':'व्हाट्सएप पर रेट और जानकारी लें'}
+          </a>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function calculateDose() {
+    const foliarProds = products.filter(p => p.unit !== 'ml/kg');
+    const prod = foliarProds[document.getElementById('calcProd').value];
+    const area = parseFloat(document.getElementById('calcArea').value) || 1;
+    const tank = parseFloat(document.getElementById('calcTank').value) || 15;
+    const totalDose = Math.round(prod.doseVal * area * 10) / 10;
+    const waterPerAcre = 200;
+    const totalWater = Math.round(waterPerAcre * area);
+    const totalTanks = (totalWater / tank).toFixed(1);
+    const dosePerTank = (totalDose / (totalWater / tank)).toFixed(1);
+    document.getElementById('calcResult').innerHTML = `
+      <h4>${lang==='en'?'Recommended Spray Plan':'अनुशंसित स्प्रे योजना'}</h4>
+      <div class="result-item"><span>${lang==='en'?'Total Product Needed':'कुल दवा की मात्रा'}:</span><strong>${totalDose} ${prod.unit}</strong></div>
+      <div class="result-item"><span>${lang==='en'?'Total Water (200L/Acre)':'कुल पानी (200L/एकड़)'}:</span><strong>${totalWater} Liters</strong></div>
+      <div class="result-item"><span>${lang==='en'?'Number of Pumps':'कुल पंप (टंकी)'}:</span><strong>${totalTanks} Pumps</strong></div>
+      <div class="result-item"><span>${lang==='en'?'Dose per Pump':'प्रति पंप दवा'}:</span><strong>${dosePerTank} ${prod.unit}</strong></div>
+    `;
+  }
+
+  // LIVE WEATHER USING FREE OPEN-METEO API
+  async function fetchWeather(useUserGPS) {
+    let lat = 29.6857, lon = 76.9905, locName = lang === 'en' ? '📍 Karnal, Haryana (Live)' : '📍 करनाल, हरियाणा (लाइव)';
+    
+    if (useUserGPS && navigator.geolocation) {
+      document.getElementById('weatherLoc').innerText = lang === 'en' ? '📍 Detecting GPS...' : '📍 लोकेशन खोज रहे हैं...';
+      try {
+        const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 6000 }));
+        lat = pos.coords.latitude;
+        lon = pos.coords.longitude;
+        locName = lang === 'en' ? `📍 Current GPS (${lat.toFixed(2)}, ${lon.toFixed(2)})` : `📍 आपकी लाइव लोकेशन`;
+      } catch (e) {
+        alert(lang === 'en' ? 'GPS permission denied. Showing Karnal weather.' : 'GPS अनुमति नहीं मिली। करनाल का मौसम दिखाया जा रहा है।');
+      }
+    }
+
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation_probability&timezone=auto`;
+      const resp = await fetch(url);
+      const data = await resp.json();
+      const curr = data.current;
+
+      const temp = Math.round(curr.temperature_2m);
+      const hum = Math.round(curr.relative_humidity_2m);
+      const wind = Math.round(curr.wind_speed_10m);
+      const rain = curr.precipitation_probability ?? 0;
+
+      document.getElementById('weatherLoc').innerText = locName;
+      document.getElementById('valTemp').innerText = `${temp}°C`;
+      document.getElementById('valHumidity').innerText = `${hum}%`;
+      document.getElementById('valWind').innerText = `${wind} km/h`;
+      document.getElementById('valRain').innerText = `${rain}%`;
+
+      const advBox = document.getElementById('advisoryBox');
+      const advHead = document.getElementById('lblAdvisoryHead');
+      const advBody = document.getElementById('lblAdvisoryBody');
+
+      if (rain > 40 || wind > 18) {
+        advBox.style.background = '#fef2f2';
+        advBox.style.borderColor = '#fca5a5';
+        advHead.style.color = '#991b1b';
+        advBody.style.color = '#b91c1c';
+        advHead.innerText = lang === 'en' ? '⚠️ Avoid Spraying Right Now' : '⚠️ अभी स्प्रे करने से बचें';
+        advBody.innerText = lang === 'en'
+          ? 'High wind speed or rain chance can wash away spray or cause drift. Wait for calmer weather.'
+          : 'तेज़ हवा या बारिश की संभावना के कारण दवा बह सकती है। मौसम शांत होने का इंतज़ार करें।';
+      } else {
+        advBox.style.background = '#f0fdf4';
+        advBox.style.borderColor = '#86efac';
+        advHead.style.color = '#166534';
+        advBody.style.color = '#15803d';
+        advHead.innerText = lang === 'en' ? '✅ Good Time for Spraying' : '✅ स्प्रे करने के लिए उत्तम समय';
+        advBody.innerText = lang === 'en'
+          ? 'Wind speed is low and rain risk is minimal. Ideal conditions for foliar spray.'
+          : 'हवा की गति कम है और बारिश का खतरा नहीं है। पत्तियों पर छिड़काव के लिए मौसम अनुकूल है।';
+      }
+    } catch (err) {
+      document.getElementById('weatherLoc').innerText = lang === 'en' ? '📍 Karnal (Offline Mode)' : '📍 करनाल (ऑफ़लाइन)';
+    }
+  }
+
+  // HELPER TO GET GPS LINK FOR STAFF LOGS
+  function getGPSLink() {
+    return new Promise((resolve) => {
+      if (!navigator.geolocation) {
+        resolve("GPS Not Supported");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          resolve(`https://maps.google.com/?q=${latitude},${longitude}`);
+        },
+        () => resolve("Location Permission Denied"),
+        { enableHighAccuracy: true, timeout: 6000 }
+      );
+    });
+  }
+
+  function sendDealerWA() {
+    const name = document.getElementById('dName').value.trim();
+    const firm = document.getElementById('dFirm').value.trim();
+    const city = document.getElementById('dCity').value.trim();
+    const type = document.getElementById('dType').value;
+    const lic = document.getElementById('dLic').value;
+    if (!name || !firm || !city) {
+      alert(lang==='en' ? 'Please fill Name, Firm Name, and District/State.' : 'कृपया नाम, फर्म का नाम और जिला/राज्य भरें।');
+      return;
+    }
+    const msg = encodeURIComponent(
+      `*New Dealership Inquiry - Sidhgrow App*\n` +
+      `Name: ${name}\n` +
+      `Firm: ${firm}\n` +
+      `Location: ${city}\n` +
+      `Type: ${type}\n` +
+      `License: ${lic}`
+    );
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank');
+  }
+
+  async function sendAttendanceWA() {
+    const name = document.getElementById('empName').value.trim();
+    const id = document.getElementById('empId').value.trim();
+    const status = document.getElementById('attStatus').value;
+    if (!name || !id) {
+      alert(lang==='en' ? 'Please fill Employee Name and ID.' : 'कृपया कर्मचारी का नाम और आईडी भरें।');
+      return;
+    }
+    localStorage.setItem('sg_empName', name);
+    localStorage.setItem('sg_empId', id);
+
+    const btn = document.getElementById('btnSubmitAttendance');
+    const oldText = btn.innerText;
+    btn.disabled = true;
+    btn.innerText = lang === 'en' ? 'Fetching GPS Location...' : 'लोकेशन ले रहे हैं...';
+
+    const gpsLink = await getGPSLink();
+    btn.disabled = false;
+    btn.innerText = oldText;
+
+    const msg = encodeURIComponent(
+      `*Employee Attendance - Sidhgrow*\n` +
+      `Name: ${name}\n` +
+      `ID: ${id}\n` +
+      `Status: ${status}\n` +
+      `Time: ${new Date().toLocaleString('en-IN')}\n` +
+      `Location: ${gpsLink}`
+    );
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank');
+  }
+
+  function calcVehicleKm() {
+    const start = parseFloat(document.getElementById('vStart').value) || 0;
+    const end = parseFloat(document.getElementById('vEnd').value) || 0;
+    const total = end >= start ? (end - start) : 0;
+    document.getElementById('vTotalDisplay').innerText = total + ' KM';
+  }
+
+  async function sendVehicleWA() {
+    const driver = document.getElementById('vDriver').value.trim();
+    const vNo = document.getElementById('vNo').value.trim();
+    const start = parseFloat(document.getElementById('vStart').value);
+    const end = parseFloat(document.getElementById('vEnd').value);
+    if (!driver || !vNo || isNaN(start) || isNaN(end)) {
+      alert(lang==='en' ? 'Please fill all vehicle log details.' : 'कृपया सभी वाहन विवरण भरें।');
+      return;
+    }
+    if (end < start) {
+      alert(lang==='en' ? 'Closing KM cannot be less than Opening KM.' : 'क्लोजिंग KM, ओपनिंग KM से कम नहीं हो सकता।');
+      return;
+    }
+    localStorage.setItem('sg_vDriver', driver);
+    localStorage.setItem('sg_vNo', vNo);
+
+    const btn = document.getElementById('btnSubmitVehicle');
+    const oldText = btn.innerText;
+    btn.disabled = true;
+    btn.innerText = lang === 'en' ? 'Fetching GPS Location...' : 'लोकेशन ले रहे हैं...';
+
+    const gpsLink = await getGPSLink();
+    btn.disabled = false;
+    btn.innerText = oldText;
+
+    const total = (end - start) + ' KM';
+    const msg = encodeURIComponent(
+      `*Daily Vehicle Log - Sidhgrow*\n` +
+      `Driver: ${driver}\n` +
+      `Vehicle: ${vNo}\n` +
+      `Opening KM: ${start}\n` +
+      `Closing KM: ${end}\n` +
+      `Total Distance: ${total}\n` +
+      `Location: ${gpsLink}`
+    );
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, '_blank');
+  }
+
+  function switchTab(tab, el) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('searchContainer').style.display = (tab === 'products') ? 'block' : 'none';
+  }
+
+  function toggleLang() {
+    lang = (lang === 'en') ? 'hi' : 'en';
+    const isEn = lang === 'en';
+    document.getElementById('langBtn').innerText = isEn ? 'हिंदी' : 'English';
+    document.getElementById('subTitle').innerText = isEn ? 'Smart Crop Care • Karnal, Haryana' : 'स्मार्ट फसल सुरक्षा • करनाल, हरियाणा';
+    document.getElementById('searchInput').placeholder = isEn ? 'Search product, technical, or pest...' : 'दवा, टेक्निकल या कीट खोजें...';
+    
+    // Nav labels
+    document.getElementById('navProd').innerText = isEn ? 'Products' : 'उत्पाद';
+    document.getElementById('navCalc').innerText = isEn ? 'Dose Calc' : 'मात्रा';
+    document.getElementById('navDeal').innerText = isEn ? 'Dealership' : 'डीलरशिप';
+    document.getElementById('navWeather').innerText = isEn ? 'Weather' : 'मौसम';
+    document.getElementById('navAttendance').innerText = isEn ? 'Attendance' : 'हाजिरी';
+    document.getElementById('navVehicle').innerText = isEn ? 'Vehicle Log' : 'वाहन लॉग';
+
+    // Calc labels
+    document.getElementById('calcTitle').innerText = isEn ? 'Spray & Dosage Calculator' : 'स्प्रे और दवा मात्रा कैलकुलेटर';
+    document.getElementById('lblSelectProd').innerText = isEn ? 'Select Product' : 'दवा चुनें';
+    document.getElementById('lblArea').innerText = isEn ? 'Farm Area (in Acres)' : 'खेत का क्षेत्रफल (एकड़ में)';
+    document.getElementById('lblTank').innerText = isEn ? 'Spray Pump Capacity (Liters)' : 'स्प्रे पंप की क्षमता (लीटर में)';
+
+    // Dealer labels
+    document.getElementById('dealerTitle').innerText = isEn ? 'Become a Distributor / Dealer' : 'डिस्ट्रीब्यूटर / डीलर बनें';
+    document.getElementById('dealerSub').innerText = isEn ? 'Fill details below to connect directly with Sidhgrow Sales Team on WhatsApp.' : 'सीधे सिधग्रो सेल्स टीम से जुड़ने के लिए नीचे विवरण भरें।';
+    document.getElementById('lblName').innerText = isEn ? 'Full Name *' : 'पूरा नाम *';
+    document.getElementById('lblFirm').innerText = isEn ? 'Firm / Shop Name *' : 'फर्म / दुकान का नाम *';
+    document.getElementById('lblCity').innerText = isEn ? 'District & State *' : 'जिला और राज्य *';
+    document.getElementById('lblType').innerText = isEn ? 'Partnership Type' : 'पार्टनरशिप का प्रकार';
+    document.getElementById('lblLic').innerText = isEn ? 'Pesticide License Status' : 'कीटनाशक लाइसेंस स्थिति';
+    document.getElementById('btnSubmit').innerText = isEn ? 'Send Application on WhatsApp' : 'व्हाट्सएप पर आवेदन भेजें';
+
+    // Weather labels
+    document.getElementById('weatherTitle').innerText = isEn ? 'Weather & Spray Advisory' : 'मौसम और स्प्रे सलाह';
+    document.getElementById('weatherSub').innerText = isEn ? 'Check live weather conditions and spray suitability.' : 'लाइव मौसम और स्प्रे की अनुकूलता की जांच करें।';
+    document.getElementById('btnRefreshWeather').innerText = isEn ? '📍 My Location' : '📍 मेरी लोकेशन';
+    document.getElementById('lblTemp').innerText = isEn ? 'Temperature:' : 'तापमान:';
+    document.getElementById('lblHumidity').innerText = isEn ? 'Humidity:' : 'नमी:';
+    document.getElementById('lblWind').innerText = isEn ? 'Wind Speed:' : 'हवा की गति:';
+    document.getElementById('lblRain').innerText = isEn ? 'Rain Probability:' : 'बारिश की संभावना:';
+
+    // Attendance labels
+    document.getElementById('attendanceTitle').innerText = isEn ? 'Employee Attendance' : 'कर्मचारी उपस्थिति';
+    document.getElementById('attendanceSub').innerText = isEn ? 'Mark daily check-in/out with live GPS location.' : 'लाइव GPS लोकेशन के साथ अपनी हाजिरी दर्ज करें।';
+    document.getElementById('lblEmpName').innerText = isEn ? 'Employee Name *' : 'कर्मचारी का नाम *';
+    document.getElementById('lblEmpId').innerText = isEn ? 'Employee ID *' : 'कर्मचारी आईडी *';
+    document.getElementById('lblAttStatus').innerText = isEn ? 'Action / Status' : 'स्थिति चुनें';
+    document.getElementById('btnSubmitAttendance').innerText = isEn ? 'Submit Attendance on WhatsApp' : 'व्हाट्सएप पर हाजिरी भेजें';
+
+    // Vehicle labels
+    document.getElementById('vehicleTitle').innerText = isEn ? 'Daily Vehicle Log' : 'दैनिक वाहन लॉग';
+    document.getElementById('vehicleSub').innerText = isEn ? 'Record daily meter readings with GPS verification.' : 'GPS लोकेशन के साथ मीटर रीडिंग दर्ज करें।';
+    document.getElementById('lblDriverName').innerText = isEn ? 'Staff / Driver Name *' : 'स्टाफ / ड्राइवर का नाम *';
+    document.getElementById('lblVehicleNo').innerText = isEn ? 'Vehicle Number *' : 'गाड़ी नंबर *';
+    document.getElementById('lblStartKm').innerText = isEn ? 'Opening KM (Start) *' : 'शुरुआती रीडिंग (Opening KM) *';
+    document.getElementById('lblEndKm').innerText = isEn ? 'Closing KM (End) *' : 'अंतिम रीडिंग (Closing KM) *';
+    document.getElementById('lblTotalKm').innerText = isEn ? 'Total Distance Covered:' : 'कुल तय की गई दूरी:';
+    document.getElementById('btnSubmitVehicle').innerText = isEn ? 'Submit Log on WhatsApp' : 'व्हाट्सएप पर लॉग भेजें';
+
+    renderCropChips();
+    renderProducts();
+    calculateDose();
+    fetchWeather(false);
+  }
+
+  init();
+</script>
+</body>
+</html>
